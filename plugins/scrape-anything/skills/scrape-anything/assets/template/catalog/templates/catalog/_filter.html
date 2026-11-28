@@ -1,0 +1,19 @@
+{% load catalog_extras %}
+{% if field.filter == "choice" %}
+  {% with values=options.choices|get_item:field.key current=filters.attributes|get_item:field.key %}
+  {% if values %}<label>{{ field.label }}
+    <select name="{{ field.key }}"><option value="">Todos</option>{% for value in values %}<option value="{{ value }}" {% if value == current %}selected{% endif %}>{{ value }}</option>{% endfor %}</select>
+  </label>{% endif %}
+  {% endwith %}
+{% elif field.filter == "range" %}
+  {% with current=filters.attributes|get_item:field.key %}
+  <fieldset><legend>{{ field.label }}{% if field.unit %} ({{ field.unit }}){% endif %}</legend>
+    <input type="number" step="any" name="{{ field.key }}_min" value="{{ current.0|default_if_none:'' }}" placeholder="Mín." aria-label="{{ field.label }} mínimo">
+    <input type="number" step="any" name="{{ field.key }}_max" value="{{ current.1|default_if_none:'' }}" placeholder="Máx." aria-label="{{ field.label }} máximo">
+  </fieldset>
+  {% endwith %}
+{% elif field.filter == "contains" %}
+  <label>{{ field.label }}<input type="text" name="{{ field.key }}" value="{{ filters.attributes|get_item:field.key|default_if_none:'' }}"></label>
+{% elif field.filter == "bool" %}
+  <label class="check"><input type="checkbox" name="{{ field.key }}" value="1" {% if filters.attributes|get_item:field.key %}checked{% endif %}> {{ field.label }}</label>
+{% endif %}

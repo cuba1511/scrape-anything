@@ -1,0 +1,9 @@
+{
+  "generator": "scrape-anything",
+  "version": "__SA_VERSION__",
+  "created": "__SA_CREATED__",
+  "project": "__SA_PROJECT_NAME__",
+  "item": "__SA_ITEM__",
+  "items": "__SA_ITEMS__",
+  "description": "__SA_DESCRIPTION__"
+}

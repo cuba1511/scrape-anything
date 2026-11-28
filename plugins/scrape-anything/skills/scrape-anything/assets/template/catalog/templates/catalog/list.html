@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}{{ ITEMS_LABEL|capfirst }} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<form class="search" method="get" action="{% url 'catalog:list' %}">
+  <input type="search" name="q" value="{{ filters.q }}" placeholder="Buscar {{ ITEMS_LABEL }}…" aria-label="Buscar">
+  <button type="submit">Buscar</button>
+</form>
+<div class="layout">
+  <aside class="filters">
+    <form method="get" action="{% url 'catalog:list' %}">
+      <input type="hidden" name="q" value="{{ filters.q }}">
+      {% if options.sources|length > 1 %}
+      <label>Fuente
+        <select name="source"><option value="">Todas</option>
+          {% for source in options.sources %}<option value="{{ source.slug }}" {% if source.slug == filters.source %}selected{% endif %}>{{ source.name }}</option>{% endfor %}
+        </select>
+      </label>
+      {% endif %}
+      {% if options.categories and "category" in core %}
+      <label>Categoría
+        <select name="category"><option value="">Todas</option>
+          {% for category in options.categories %}<option value="{{ category }}" {% if category == filters.category %}selected{% endif %}>{{ category }}</option>{% endfor %}
+        </select>
+      </label>
+      {% endif %}
+      {% if "price" in core %}
+      <fieldset><legend>Precio</legend>
+        <input type="number" step="any" name="price_min" value="{{ filters.price_min|default_if_none:'' }}" placeholder="Mín." aria-label="Precio mínimo">
+        <input type="number" step="any" name="price_max" value="{{ filters.price_max|default_if_none:'' }}" placeholder="Máx." aria-label="Precio máximo">
+      </fieldset>
+      {% endif %}
+      {% for field in fields %}{% include "catalog/_filter.html" %}{% endfor %}
+      <label>Orden
+        <select name="sort">{% for key, label in sorts.items %}{% if key == "recent" or key == "title" or "price" in core %}<option value="{{ key }}" {% if key == filters.sort %}selected{% endif %}>{{ label }}</option>{% endif %}{% endfor %}</select>
+      </label>
+      <button type="submit">Aplicar</button>
+      {% if filters.active %}<a class="reset" href="{% url 'catalog:list' %}">Quitar filtros</a>{% endif %}
+    </form>
+  </aside>
+  <section>
+    <p class="count">{{ page.paginator.count }} {{ ITEMS_LABEL }}{% if filters.active %} con estos filtros{% endif %}</p>
+    {% if cards %}
+    <ul class="cards">
+      {% for card in cards %}
+      <li class="card">
+        {% if card.item.image_url and "image_url" in core %}<a href="{% url 'catalog:detail' card.item.pk %}"><img src="{{ card.item.image_url }}" alt="" loading="lazy" referrerpolicy="no-referrer"></a>{% endif %}
+        <div class="card-body">
+          <h2><a href="{% url 'catalog:detail' card.item.pk %}">{{ card.item.title }}</a></h2>
+          {% if card.item.price is not None and "price" in core %}<p class="price">{{ card.item.price }} {{ card.item.currency }}{% if card.item.sources_count > 1 %} <span class="muted">desde</span>{% endif %}</p>{% endif %}
+          <p class="meta">
+            {% if card.item.location and "location" in core %}<span>{{ card.item.location }}</span>{% endif %}
+            {% if card.item.category and "category" in core %}<span>{{ card.item.category }}</span>{% endif %}
+            {% for attribute in card.attributes %}<span>{{ attribute.label }}: {{ attribute.value }}</span>{% endfor %}
+          </p>
+          <p class="sources">{% for source in card.data.sources %}<span class="badge">{{ source.name }}</span>{% endfor %}<span class="muted">{{ card.item.published_at|date:"j M Y" }}</span></p>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% if page.has_other_pages %}
+    <nav class="pager">
+      {% if page.has_previous %}<a href="?{{ query_without_page }}&amp;page={{ page.previous_page_number }}">← Anterior</a>{% endif %}
+      <span>Página {{ page.number }} de {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a href="?{{ query_without_page }}&amp;page={{ page.next_page_number }}">Siguiente →</a>{% endif %}
+    </nav>
+    {% endif %}
+    {% else %}
+    <div class="empty">
+      <p>No hay {{ ITEMS_LABEL }}{% if filters.active %} con estos filtros{% endif %}.</p>
+      {% if not filters.active %}<p class="muted">Aún no se ha rastreado nada: <code>python manage.py scrape &lt;fuente&gt;</code> o el botón «Rastrear» del panel.</p>{% endif %}
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

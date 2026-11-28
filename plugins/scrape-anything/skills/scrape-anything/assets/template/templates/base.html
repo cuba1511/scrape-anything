@@ -1,0 +1,26 @@
+{% load static %}<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ SITE_NAME }}{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="{% url 'catalog:list' %}">{{ SITE_NAME }}</a>
+      <nav class="topnav">
+        <a href="{% url 'catalog:list' %}">{{ ITEMS_LABEL|capfirst }}</a>
+        <a href="{% url 'catalog:api_items' %}">API</a>
+        {% if user.is_staff %}<a href="{% url 'scraper:dashboard' %}">Panel</a><a href="{% url 'admin:index' %}">Admin</a>{% endif %}
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    {% if messages %}<ul class="messages">{% for message in messages %}<li class="message {{ message.tags }}">{{ message }}</li>{% endfor %}</ul>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="wrap footer">Datos de las fuentes enlazadas en cada {{ ITEM_LABEL }}. Cada ficha lleva a su original.</footer>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "scrape-anything",
+  "owner": {
+    "name": "Scrape Anything"
+  },
+  "metadata": {
+    "description": "Plugin de Claude Code para crear agregadores de datos de muchas fuentes"
+  },
+  "plugins": [
+    {
+      "name": "scrape-anything",
+      "source": "./plugins/scrape-anything",
+      "description": "Crea agregadores de muchas fuentes a partir de unas URLs (reconocimiento, esquema y app Django con el patrón Strategy) y añade fuentes nuevas"
+    }
+  ]
+}

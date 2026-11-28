@@ -1,0 +1,9 @@
+{
+  "name": "scrape-anything",
+  "version": "0.1.0",
+  "description": "Crea agregadores de muchas fuentes a partir de unas URLs: reconocimiento (qué se puede rastrear y qué está protegido), elección de datos y una app Django con el patrón Strategy de Rentadar y JobRadar, deduplicación, programador, panel, web y API.",
+  "author": {
+    "name": "Scrape Anything"
+  },
+  "keywords": ["scraping", "agregador", "aggregator", "strategy", "django", "celery"]
+}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'catalog:list' %}">← {{ ITEMS_LABEL|capfirst }}</a></p>
+<article class="detail">
+  <div class="detail-head">
+    {% if item.image_url and "image_url" in core %}<img src="{{ item.image_url }}" alt="" referrerpolicy="no-referrer">{% endif %}
+    <div>
+      <h1>{{ item.title }}</h1>
+      {% if item.price is not None and "price" in core %}<p class="price big">{{ item.price }} {{ item.currency }}</p>{% endif %}
+      <p class="meta">
+        {% if item.location and "location" in core %}<span>{{ item.location }}</span>{% endif %}
+        {% if item.category and "category" in core %}<span>{{ item.category }}</span>{% endif %}
+        {% if item.has_published_date %}<span>Publicado el {{ item.published_at|date:"j M Y" }}</span>{% else %}<span>Visto por primera vez el {{ item.first_seen_at|date:"j M Y" }}</span>{% endif %}
+        {% if not item.is_active %}<span class="badge warn">Ya no está publicado</span>{% endif %}
+      </p>
+      {% if attributes %}<dl class="attributes">{% for row in attributes %}<dt>{{ row.label }}</dt><dd>{{ row.value }}</dd>{% endfor %}</dl>{% endif %}
+      {% if item.tags and "tags" in core %}<p class="sources">{% for tag in item.tags %}<span class="badge">{{ tag }}</span>{% endfor %}</p>{% endif %}
+    </div>
+  </div>
+  <h2>Dónde está publicado</h2>
+  <table class="table">
+    <thead><tr><th>Fuente</th>{% if "price" in core %}<th>Precio</th>{% endif %}<th>Visto por última vez</th><th></th></tr></thead>
+    <tbody>{% for source in data.sources %}<tr><td>{{ source.name }}</td>{% if "price" in core %}<td>{% if source.price %}{{ source.price }} {{ source.currency }}{% else %}—{% endif %}</td>{% endif %}<td>{{ source.last_seen_at|slice:":10" }}</td><td><a href="{{ source.url }}" rel="nofollow noopener" target="_blank">Ver en {{ source.name }} ↗</a></td></tr>{% empty %}<tr><td colspan="4">Ninguna fuente lo publica ahora.</td></tr>{% endfor %}</tbody>
+  </table>
+  {% if "description" in core %}
+    {% if item.description_html %}<h2>Descripción</h2><div class="description">{{ item.description_html|safe }}</div>
+    {% elif item.description_text %}<h2>Descripción</h2><div class="description">{{ item.description_text|linebreaks }}</div>{% endif %}
+  {% endif %}
+  <p class="muted">Datos en JSON: <a href="{% url 'catalog:api_item' item.pk %}">/api/items/{{ item.pk }}</a></p>
+</article>
+{% endblock %}

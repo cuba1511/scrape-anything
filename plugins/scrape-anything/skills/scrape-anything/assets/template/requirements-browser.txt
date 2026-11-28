@@ -1,0 +1,2 @@
+# Solo para fuentes con kind = "browser" (las que pintan sus datos con JavaScript). Después: playwright install chromium
+playwright==1.64.1

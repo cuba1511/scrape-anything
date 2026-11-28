@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Panel del motor · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<h1>Panel del motor</h1>
+<section class="status">
+  <p>
+    {% if status.crawl_enabled %}<span class="badge ok">Rastreo automático encendido</span>{% else %}<span class="badge warn">Rastreo automático apagado (CRAWL_ENABLED=false)</span>{% endif %}
+    {% if status.paused %}<span class="badge warn">En pausa desde el panel</span>{% endif %}
+    {% if status.eager %}<span class="badge">Sin worker: los rastreos se hacen en el acto (CELERY_EAGER)</span>{% endif %}
+  </p>
+  <p class="muted">User-Agent: <code>{{ status.user_agent }}</code>{% if status.last_scheduled_run %} · último lanzado por el programador: {{ status.last_scheduled_run|date:"j M H:i" }}{% endif %}</p>
+  <form method="post" action="{% url 'scraper:pause_all' %}">{% csrf_token %}<button type="submit">{% if status.paused %}Reanudar el rastreo{% else %}Pausar todo el rastreo{% endif %}</button></form>
+  <p>{{ ITEMS_LABEL|capfirst }}: {{ totals.active }} en el catálogo de {{ totals.total }} guardados · {{ totals.appearances }} apariciones · {{ totals.multi_source }} en más de una fuente (duplicados juntados)</p>
+</section>
+
+<h2>Fuentes</h2>
+<table class="table">
+  <thead><tr><th>Fuente</th><th>Estado</th><th>Último rastreo</th><th>Activos</th><th>Acciones</th></tr></thead>
+  <tbody>
+  {% for source in sources %}
+    <tr>
+      <td><strong>{{ source.name }}</strong> <span class="muted">({{ source.slug }}, {{ source.kind }}, cada {{ source.interval_hours }} h)</span>
+        {% if source.access_note %}<div class="muted small">{{ source.access_note }}</div>{% endif %}
+        {% for warning in source.warnings %}<div class="warn small">⚠ {{ warning }}</div>{% endfor %}
+      </td>
+      <td>
+        {% if source.excluded %}<span class="badge">Excluida</span>
+        {% elif not source.enabled %}<span class="badge">Apagada</span>
+        {% elif not source.configured %}<span class="badge warn">Sin configurar</span> <span class="small">{{ source.setup_hint }}</span>
+        {% elif source.paused_until %}<span class="badge warn">En pausa hasta {{ source.paused_until|date:"j M H:i" }}</span>
+        {% else %}<span class="badge ok">Activa</span>{% endif %}
+        {% if source.next_allowed_at %}<div class="muted small">Puede volver a las {{ source.next_allowed_at|date:"H:i \d\e\l j M" }}</div>{% endif %}
+      </td>
+      <td>{% with run=source.last_run %}{% if run %}<a href="{% url 'admin:scraper_scraperun_change' run.pk %}">{{ run.get_status_display }}</a> · {{ run.queued_at|date:"j M H:i" }}<div class="muted small">{{ run.fetched }} leídos · {{ run.created_items }} nuevos · {{ run.updated_items }} act.{% if run.details.joined %} ({{ run.details.joined }} juntados con otra fuente){% endif %} · {{ run.unchanged_items }} sin cambios · {{ run.invalid }} no válidos</div>{% if run.error %}<div class="warn small">{{ run.error|truncatechars:160 }}</div>{% endif %}{% else %}—{% endif %}{% endwith %}</td>
+      <td>{{ source.active_items }}</td>
+      <td class="actions">
+        <form method="post" action="{% url 'scraper:trigger' source.slug %}">{% csrf_token %}<button type="submit">Rastrear</button></form>
+        {% if source.backfill %}<form method="post" action="{% url 'scraper:trigger' source.slug %}">{% csrf_token %}<input type="hidden" name="backfill" value="1"><button type="submit" class="secondary">Carga completa</button></form>{% endif %}
+        <form method="post" action="{% url 'scraper:toggle' source.slug %}">{% csrf_token %}<button type="submit" class="secondary">{% if source.enabled %}Apagar{% else %}Activar{% endif %}</button></form>
+        {% if source.paused_until %}<form method="post" action="{% url 'scraper:unpause' source.slug %}">{% csrf_token %}<button type="submit" class="secondary">Quitar pausa</button></form>{% endif %}
+      </td>
+    </tr>
+  {% empty %}<tr><td colspan="5">No hay fuentes en scraper/sources/.</td></tr>{% endfor %}
+  </tbody>
+</table>
+
+<h2>Últimos rastreos</h2>
+<table class="table">
+  <thead><tr><th>Fuente</th><th>Cómo</th><th>Estado</th><th>Pedido</th><th>Leídos</th><th>Nuevos</th><th>Act.</th><th>Sin cambios</th><th>No válidos</th><th>Peticiones</th></tr></thead>
+  <tbody>{% for run in runs %}<tr><td>{{ run.source.name }}</td><td>{{ run.get_trigger_display }}</td><td><a href="{% url 'admin:scraper_scraperun_change' run.pk %}">{{ run.get_status_display }}</a></td><td>{{ run.queued_at|date:"j M H:i" }}</td><td>{{ run.fetched }}</td><td>{{ run.created_items }}</td><td>{{ run.updated_items }}</td><td>{{ run.unchanged_items }}</td><td>{{ run.invalid }}</td><td>{{ run.requests_made }}</td></tr>{% empty %}<tr><td colspan="10">Aún no hay rastreos.</td></tr>{% endfor %}</tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,15 @@
+# Web (mismas versiones que Rentadar y JobRadar)
+Django==5.2.17
+whitenoise==6.12.0
+gunicorn==23.0.0
+python-dotenv==1.2.2
+
+# Base de datos y cola
+psycopg[binary]==3.3.6
+celery[redis]==5.6.3
+
+# Fuentes: pedir, leer y limpiar
+requests==2.34.2
+beautifulsoup4==4.14.3
+defusedxml==0.7.1
+nh3==0.3.7
